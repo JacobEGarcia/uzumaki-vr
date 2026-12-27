@@ -31,8 +31,105 @@
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
 </script>
+<style>
+:root{--paper:#e8dfc9;--ink:#100c0b;--red:#a5211b}
+body.ink{font-family:'Times New Roman',Georgia,serif}
+body.ink #vignette,body.ink #vign{background:radial-gradient(ellipse at center,transparent 62%,rgba(6,4,4,.82) 100%)!important}
+/* cover: a volume of manga lying over the town */
+body.ink #overlay,body.ink #title,body.ink #dead,body.ink #death,body.ink #win,body.ink .ov{background:rgba(8,6,6,.72)!important;justify-content:safe center!important;overflow-y:auto!important;padding:14px!important;box-sizing:border-box}
+body.ink .cover{position:relative;display:grid;grid-template-columns:minmax(0,300px) minmax(0,420px);background:var(--paper);color:var(--ink);border:3px solid var(--ink);outline:6px solid var(--paper);box-shadow:14px 16px 0 6px rgba(0,0,0,.6);max-width:94vw;margin:auto;text-align:left;flex:none}
+body.ink .cover canvas.art{width:100%;height:100%;object-fit:cover;border-right:4px solid var(--ink);display:block;min-height:0}
+body.ink .cover .txt{padding:20px 58px 18px 22px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;min-width:0}
+body.ink .cover .jp{position:absolute;right:10px;top:12px;writing-mode:vertical-rl;font:700 30px/1 'Noto Serif CJK JP','Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:.08em;color:var(--red)}
+body.ink .cover h1,body.ink .cover .big{font:700 clamp(30px,6vw,52px)/.95 'Times New Roman',Georgia,serif!important;letter-spacing:.04em!important;color:var(--ink)!important;text-shadow:3px 3px 0 rgba(165,33,27,.35)!important;margin:0!important}
+body.ink .cover .sub,body.ink .cover .subtitle{font:700 12px/1.3 'Times New Roman',serif!important;letter-spacing:.24em!important;color:var(--paper)!important;background:var(--ink);padding:4px 10px;margin:0!important;text-transform:uppercase}
+body.ink .cover p,body.ink .cover .lore,body.ink .cover .body,body.ink .cover .story,body.ink .cover .controls,body.ink .cover .small,body.ink .cover .foot,body.ink .cover #score-line,body.ink .cover #score-line-win,body.ink .cover div{color:var(--ink);margin:0;letter-spacing:0;text-shadow:none}
+body.ink .cover .story,body.ink .cover .lore,body.ink .cover .body{font-size:14px!important;line-height:1.42!important;font-style:normal}
+body.ink .cover .controls,body.ink .cover .small,body.ink .cover .foot{font-size:11.5px!important;line-height:1.45!important;border-top:2px solid var(--ink);padding-top:7px;color:#3b3330!important;letter-spacing:0!important}
+body.ink .cover b,body.ink .cover em{color:var(--red)!important;font-weight:700}
+body.ink .cover button{font:700 16px 'Times New Roman',serif!important;letter-spacing:.22em!important;background:var(--ink)!important;color:var(--paper)!important;border:2px solid var(--ink)!important;box-shadow:5px 5px 0 var(--red)!important;padding:11px 28px!important;border-radius:0!important;margin:2px 0;cursor:pointer}
+body.ink .cover button:hover{background:var(--red)!important}
+body.ink .cover button.hidden{display:none}
+@media(max-width:640px){body.ink .cover{grid-template-columns:1fr}body.ink .cover canvas.art{height:230px;object-position:50% 45%;border-right:0;border-bottom:4px solid var(--ink)}body.ink .cover .txt{padding:14px 50px 16px 16px}}
+@media(max-height:560px){body.ink .cover .story,body.ink .cover .lore,body.ink .cover .body{font-size:12.5px!important}body.ink .cover .txt{gap:7px;padding-top:12px;padding-bottom:12px}}
+body.ink #VRButton{left:auto!important;right:14px!important;bottom:14px!important;margin:0!important;transform:none;background:var(--ink)!important;color:var(--paper)!important;border:2px solid var(--paper)!important;border-radius:0!important;opacity:1!important;z-index:30!important}
+/* in play: caption boxes, like panels */
+body.ink #curseLabel,body.ink #sealCount,body.ink #obj,body.ink #timer,body.ink .panel,body.ink #prompt,body.ink #score-line{background:var(--paper);color:var(--ink)!important;border:2px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.55);padding:4px 10px;text-shadow:none!important;font:700 13px 'Times New Roman',serif!important;letter-spacing:.14em!important;width:max-content;white-space:nowrap}
+body.ink #curseLabel{top:38px}
+body.ink #curseWrap,body.ink .meter,body.ink .bar{background:var(--paper)!important;border:2px solid var(--ink)!important;height:11px!important;box-shadow:3px 3px 0 rgba(0,0,0,.55)}
+body.ink #curseFill,body.ink .meter>i,body.ink .fill{background:repeating-linear-gradient(45deg,var(--ink) 0 3px,#3a2a28 3px 6px)!important}
+body.ink #gz .fill,body.ink #m-hp,body.ink #curseFill{background:repeating-linear-gradient(45deg,var(--red) 0 4px,#6d110d 4px 7px)!important}
+body.ink #hud-bl{background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 rgba(0,0,0,.55);padding:6px 12px 10px;width:min(240px,42vw)}
+body.ink #hud-bl .lab{color:var(--ink);background:none;border:0;box-shadow:none;padding:0;font:700 10px 'Times New Roman',serif!important}
+body.ink #hud-tl .lab,body.ink #hud-tr .lab{color:var(--red)!important}
+body.ink #bars{background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 rgba(0,0,0,.55);padding:4px 12px 10px}
+body.ink .lbl{color:var(--ink)!important;font-weight:700}
+body.ink #obj,body.ink #timer,body.ink #prompt{margin:0 auto}
+body.ink #timer{top:52px}
+body.ink #prompt:empty{display:none}
+body.ink #msg,body.ink #wave-msg{color:var(--paper)!important;text-shadow:-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink),0 0 18px var(--ink)!important;font-weight:700}
+body.ink #warn{display:none}
+body.ink #score-line:empty,body.ink #score-line-win:empty{display:none}
+
+</style>
+<script>
+// Manga ink pass: every solid surface is redrawn as paper, screentone, hatching and black, fixed in world space (comfortable in VR).
+window.__ink=(function(){
+const seen=new WeakSet(),edged=new WeakSet();let n=0;const gain={value:2.3},win={value:0};
+const PARS=`varying vec3 vInkW;
+uniform float uInkGain,uInkWin;
+float inkLine(float c,float w){float f=abs(fract(c)-.5),a=fwidth(c)*1.2;float l=1.-smoothstep(w*.5-a,w*.5+a,f);return mix(l,w,clamp(a*2.5-.25,0.,1.));}
+`;
+const BODY=`
+{ vec3 c=gl_FragColor.rgb; float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)); float lum=dot(c,vec3(.3,.59,.11));
+ vec3 N=abs(normalize(cross(dFdx(vInkW),dFdy(vInkW))));
+ vec2 uv=N.y>.6?vInkW.xz:(N.x>N.z?vInkW.zy:vInkW.xy);
+ float t=clamp(pow(max(lum-.004,0.),.66)*uInkGain,0.,1.);
+ t*=.9+.1*sin(vInkW.y*1.7+sin(uv.x*.9)*2.);
+ vec3 paper=vec3(.91,.875,.79), ink=vec3(.06,.047,.045);
+ float wob=sin(uv.x*3.1)*sin(uv.y*2.3)*.18;
+ float d1=inkLine((uv.x+uv.y)*5.5+wob,.3), d2=inkLine((uv.x-uv.y)*5.5-wob,.3), scratch=inkLine(uv.x*13.+uv.y*3.,.09);
+ vec2 g=fract(uv*8.)-.5; float fw=length(fwidth(uv*8.)); float dot_=1.-smoothstep(.2-fw,.2+fw,length(g)); dot_=mix(dot_,.13,clamp(fw*2.-.3,0.,1.));
+ float k;
+ if(t<.16) k=1.-scratch*.45;
+ else if(t<.34) k=max(max(d1,d2),.30);
+ else if(t<.55) k=d1*.95;
+ else if(t<.76) k=dot_*.85;
+ else k=scratch*step(.62,fract(sin(dot(floor(uv*vec2(3.,.7)),vec2(12.9,78.2)))*437.5))*.7;
+ float drip=inkLine(uv.x*3.3+wob,.07)*step(.7,fract(sin(floor(uv.x*3.3+.5)*91.7)*53.3))*smoothstep(3.4,.2,vInkW.y)*step(N.y,.6);
+ k=max(k,drip);
+ if(uInkWin>.5 && N.y<.3 && vInkW.y>1.4){
+   float dist=length(fwidth(uv)); vec2 cell=floor(uv/vec2(1.3,1.6)), f=fract(uv/vec2(1.3,1.6));
+   float h=fract(sin(dot(cell,vec2(41.3,289.1)))*43758.5);
+   float inW=step(.22,f.x)*step(f.x,.72)*step(.2,f.y)*step(f.y,.74)*step(.18,h);
+   float bars=max(1.-smoothstep(.015,.04,abs(f.x-.47)),1.-smoothstep(.015,.04,abs(f.y-.48)));
+   float sill=step(.16,f.x)*step(f.x,.78)*step(.13,f.y)*step(f.y,.18);
+   float streak=inkLine(uv.x*6.,.16)*step(f.y,.2)*step(.3,f.x)*step(f.x,.66)*step(.55,h);
+   float soot=inkLine(uv.x*2.2+sin(uv.y*.7)*.3,.1)*.8;
+   k=max(k,soot*step(.5,fract(h*7.)));
+   if(dist<.5){ k=max(k,max(sill,streak)); if(inW>0.) k=h>.86?bars:1.-bars*.8; }
+ }
+ vec3 col=mix(paper,ink,clamp(k,0.,1.));
+ float sat=(mx-mn)/max(mx,.001);
+ if(sat>.6&&mx>.22){ vec3 hue=c/mx; col=mix(hue*.82+.08,ink,clamp(k*.75,0.,1.)); }
+ gl_FragColor.rgb=col; }
+`;
+function patch(m){seen.add(m);m.onBeforeCompile=s=>{s.uniforms.uInkGain=gain;s.uniforms.uInkWin=win;s.vertexShader='varying vec3 vInkW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 w=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;\n#endif\nvInkW=(modelMatrix*w).xyz;}');s.fragmentShader=PARS+s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>'+BODY)};m.customProgramCacheKey=()=>'ink';m.extensions=m.extensions||{};m.extensions.derivatives=true;m.needsUpdate=true}
+return function(T,scene,opt){
+ if(opt&&opt.gain)gain.value=opt.gain;
+ win.value=opt&&opt.win?1:0;
+ if(scene.fog)scene.fog.color.setHex(opt&&opt.fog||0x2b2a27);
+ if(n++%15)return;
+ const add=[];
+ scene.traverse(o=>{if(!o.isMesh||o.userData.inkLine)return;const m=o.material;if(!m||Array.isArray(m)||m.userData.noInk||m.transparent||!m.depthTest||m.isShaderMaterial)return;
+  if(!seen.has(m))patch(m);
+  if(!edged.has(o)&&!o.isInstancedMesh){edged.add(o);const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const r=g.boundingSphere.radius;if(r<14&&r>.06&&g.attributes.position.count<5000)add.push(o)}});
+ for(const o of add){const l=new T.LineSegments(new T.EdgesGeometry(o.geometry,28),new T.LineBasicMaterial({color:0x0a0807,fog:false}));l.userData.inkLine=true;l.raycast=()=>{};o.add(l)}
+}})();
+
+</script>
 </head>
-<body>
+<body class="ink g-uzumaki">
 <div id="app"></div>
 <div id="vignette"></div>
 <div id="hud">
@@ -184,10 +281,10 @@ function spiralTree(x,z,s){
 for(let i=0;i<10;i++){ const a=Math.random()*Math.PI*2, r=8+Math.random()*46; spiralTree(Math.cos(a)*r, Math.sin(a)*r, 0.8+Math.random()*0.9); }
 
 // ---------- the sky vortex ----------
-const vortexTex = spiralTexture(1024, '#4a6b52', 0);
+const vortexTex = spiralTexture(1024, '#cfc8b4', 0);
 const vortex = new THREE.Mesh(
   new THREE.CircleGeometry(90, 48),
-  new THREE.MeshBasicMaterial({map:vortexTex, transparent:true, opacity:0.16, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending})
+  new THREE.MeshBasicMaterial({map:vortexTex, color:0xfff2d8, transparent:true, opacity:0.75, fog:false, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending})
 );
 vortex.position.set(0, 55, 0);
 vortex.rotation.x = Math.PI/2;
@@ -732,6 +829,7 @@ renderer.setAnimationLoop(()=>{
     if (hudPlane.visible) drawVrHud(curseRef.value, G.sealed, G.total);
   }
 
+  window.__ink(THREE,scene,{gain:2.3,win:0});
   renderer.render(scene, camera);
 });
 
@@ -740,6 +838,44 @@ addEventListener('resize', ()=>{
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
+</script>
+<script>
+// hand-inked cover art and the cover layout
+(function(){
+const g_=document.body.className.match(/g-(\w+)/)[1];
+let seed=7;const R=(a,b)=>a+(b-a)*((seed=(seed*16807)%2147483647)/2147483647);
+function art(){const c=document.createElement('canvas');c.className='art';c.width=600;c.height=760;const g=c.getContext('2d');const P='#e8dfc9',K='#100c0b',Rd='#a5211b';g.lineCap=g.lineJoin='round';
+ g.fillStyle=K;g.fillRect(0,0,600,760);
+ const stroke=(pts,w,col)=>{g.strokeStyle=col;for(let i=1;i<pts.length;i++){g.lineWidth=Math.max(.4,w*Math.sin(Math.PI*i/pts.length));g.beginPath();g.moveTo(...pts[i-1]);g.lineTo(...pts[i]);g.stroke()}};
+ const speed=(x,y,r0,r1,n,col)=>{for(let i=0;i<n;i++){const a=R(0,6.283),s=r0+R(0,70);stroke([[x+Math.cos(a)*s,y+Math.sin(a)*s],[x+Math.cos(a)*(s+r1)/2,y+Math.sin(a)*(s+r1)/2],[x+Math.cos(a)*r1,y+Math.sin(a)*r1]],R(.6,3),col)}};
+ const spiral=(x,y,r,turns,w,col,ph)=>{const p=[];for(let i=0;i<=turns*60;i++){const t=i/(turns*60),a=t*turns*6.283+(ph||0),q=r*t*(1+.025*Math.sin(t*90));p.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}stroke(p,w,col)};
+ const eye=(x,y,w,h,iris)=>{g.beginPath();g.moveTo(x-w,y);g.quadraticCurveTo(x,y-h*1.5,x+w,y);g.quadraticCurveTo(x,y+h*1.3,x-w,y);g.fillStyle=P;g.fill();g.save();g.clip();if(iris==='spiral'){spiral(x,y,h*1.25,7,w*.05,K)}else{g.fillStyle=iris;g.beginPath();g.arc(x,y,h*.85,0,7);g.fill();g.fillStyle=K;g.beginPath();g.arc(x,y,h*.38,0,7);g.fill();for(let i=0;i<60;i++){const a=i*.105;stroke([[x+Math.cos(a)*h*.4,y+Math.sin(a)*h*.4],[x+Math.cos(a)*h*.6,y+Math.sin(a)*h*.6],[x+Math.cos(a)*h*.84,y+Math.sin(a)*h*.84]],2,K)}}g.restore();g.strokeStyle=K;g.lineWidth=12;g.beginPath();g.moveTo(x-w,y);g.quadraticCurveTo(x,y-h*1.5,x+w,y);g.stroke();g.lineWidth=5;g.beginPath();g.moveTo(x+w,y);g.quadraticCurveTo(x,y+h*1.3,x-w,y);g.stroke()};
+ if(g_==='uzumaki'){for(let i=0;i<5;i++)spiral(300,250,560-i*7,11,2.2,'rgba(232,223,201,.55)',i*.13);
+  g.fillStyle=P;g.beginPath();g.moveTo(130,760);g.bezierCurveTo(150,560,130,520,140,400);g.bezierCurveTo(150,250,230,170,320,175);g.bezierCurveTo(440,180,480,290,470,410);g.bezierCurveTo(462,520,430,600,390,630);g.lineTo(400,760);g.fill();g.strokeStyle=K;g.lineWidth=5;g.stroke();
+  for(let i=0;i<190;i++){const x=R(110,500),p=[];let px=x,py=R(150,210)+Math.abs(x-310)*.3;const dir=x<300?-1:1;for(let k=0;k<30;k++){p.push([px,py]);px+=dir*(2+Math.sin(k*.33+i)*5)*(Math.abs(x-300)>95?1:.45);py+=Math.abs(x-300)>95?17:3.2}stroke(p,R(2,7),K);if(i%5===0)stroke(p.map(([a,b])=>[a+5,b]),1.2,P)}
+  eye(232,400,56,30,'#c9bfa8');spiral(232,400,30,6,3.4,K);eye(384,404,54,30,'spiral');
+  stroke([[318,430],[308,488],[330,496]],4,K);stroke([[270,556],[316,546],[362,558]],5,K);stroke([[290,578],[318,584],[344,576]],3,K);
+  for(let i=0;i<70;i++){const x=R(150,215),y=R(440,560);stroke([[x,y],[x+9,y+12],[x+18,y+24]],1.6,K)}
+  spiral(150,650,120,7,9,K);spiral(150,650,112,7,2,Rd)}
+ else if(g_==='gyo'){speed(300,330,220,640,240,'rgba(232,223,201,.6)');
+  for(const[x0,y0,x1,y1,x2,y2]of[[180,420,70,510,120,690],[260,440,230,570,300,700],[380,430,470,520,420,700],[440,380,560,430,530,640]]){for(const[w,col]of[[30,P],[17,K]]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.lineTo(x2,y2);g.stroke()}for(const[x,y]of[[x0,y0],[x1,y1],[x2,y2]]){g.fillStyle=P;g.beginPath();g.arc(x,y,17,0,7);g.fill();g.fillStyle=K;g.beginPath();g.arc(x,y,6,0,7);g.fill()}for(let k=0;k<8;k++){const t=k/8;stroke([[x1+(x2-x1)*t-14,y1+(y2-y1)*t],[x1+(x2-x1)*t,y1+(y2-y1)*t+5],[x1+(x2-x1)*t+14,y1+(y2-y1)*t]],3,P)}}
+  g.fillStyle=P;g.strokeStyle=K;g.lineWidth=7;g.beginPath();g.moveTo(50,300);g.bezierCurveTo(150,120,400,130,500,290);g.lineTo(580,200);g.quadraticCurveTo(545,310,580,430);g.lineTo(500,345);g.bezierCurveTo(400,480,170,480,50,300);g.fill();g.stroke();
+  g.save();g.clip();for(let y=180;y<300;y+=11)for(let x=60;x<520;x+=14){g.strokeStyle=K;g.lineWidth=2+(300-y)/55;g.beginPath();g.arc(x+(y%22?7:0),y,8,.2,2.9);g.stroke()}for(let i=0;i<170;i++){const x=R(100,500),y=R(360,450);stroke([[x,y],[x+8,y+6],[x+16,y+12]],2,K)}g.restore();
+  eye(150,285,42,30,Rd);for(let i=0;i<9;i++){const x=70+i*22;g.fillStyle=K;g.beginPath();g.moveTo(x,330+i*3);g.lineTo(x+11,362+i*3);g.lineTo(x+22,333+i*3);g.fill()}
+  for(let i=0;i<4;i++){const p=[];for(let k=0;k<40;k++)p.push([250+i*70+Math.sin(k*.3+i)*22,160-k*4.5]);stroke(p,10,'rgba(232,223,201,.75)')}}
+ else{speed(300,300,290,700,300,'rgba(232,223,201,.7)');
+  g.fillStyle=Rd;g.beginPath();g.arc(300,300,235,0,7);g.fill();g.save();g.clip();for(let i=0;i<900;i++){const x=R(60,540),y=R(60,540),sh=Math.max(0,(x+y-520)/300);if(R(0,1)<sh+.12){stroke([[x,y],[x+12,y-9],[x+24,y-18]],R(2,6),K)}}for(let i=0;i<22;i++){const x=R(90,510),y=R(90,510),r=R(8,34);g.strokeStyle=K;g.lineWidth=4;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.beginPath();g.arc(x+3,y+3,r*.65,.2,2.4);g.stroke()}g.restore();g.strokeStyle=K;g.lineWidth=8;g.beginPath();g.arc(300,300,235,0,7);g.stroke();
+  eye(300,250,150,88,'#e0a81c');
+  g.fillStyle=P;g.strokeStyle=K;g.lineWidth=7;g.beginPath();g.moveTo(215,390);g.quadraticCurveTo(300,350,385,390);g.bezierCurveTo(400,470,350,500,340,590);g.bezierCurveTo(330,690,250,690,262,590);g.bezierCurveTo(268,500,205,470,215,390);g.fill();g.stroke();stroke([[300,400],[292,520],[300,650]],8,K);for(let i=0;i<260;i++){const x=R(225,375),y=R(395,640);g.fillStyle=K;g.beginPath();g.arc(x,y,R(.8,2.4),0,7);g.fill()}
+  g.fillStyle=K;g.beginPath();g.moveTo(0,760);let x=0;while(x<600){const w=R(30,70),h=R(60,150);g.lineTo(x,760-h);g.lineTo(x+w,760-h+R(-12,12));x+=w}g.lineTo(600,760);g.fill();g.strokeStyle=P;g.lineWidth=2;g.stroke();for(let i=0;i<60;i++){g.fillStyle=P;g.fillRect(R(0,590),R(670,750),4,7)}}
+ return c}
+const JP={uzumaki:'うずまき',gyo:'ギョ',remina:'地獄星レミナ'}[g_];
+function cover(sc,withArt){if(!sc||sc.querySelector(':scope>.cover'))return;const box=document.createElement('div');box.className='cover';const txt=document.createElement('div');txt.className='txt';
+ [...sc.childNodes].forEach(n=>{if(n.id==='spiralIntro'){n.style.display='none'}txt.appendChild(n)});box.appendChild(art());box.appendChild(txt);const j=document.createElement('div');j.className='jp';j.textContent=JP;box.appendChild(j);sc.appendChild(box)}
+['overlay','title','dead','death','win'].forEach(id=>cover(document.getElementById(id)));
+const hideNo=()=>document.querySelectorAll('button').forEach(b=>{if(/NOT SUPPORTED|NOT FOUND/i.test(b.textContent))b.style.display='none'});setTimeout(hideNo,300);setTimeout(hideNo,2000);
+})();
+
 </script>
 </body>
 </html>
