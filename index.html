@@ -6,7 +6,7 @@
 <title>UZUMAKI — The Spiral Curse</title>
 <style>
   html,body{margin:0;padding:0;background:#000;color:#b8c4b0;font-family:Georgia,'Times New Roman',serif;overflow:hidden;height:100%;}
-  #app{position:fixed;inset:0;}
+  #app{position:fixed;inset:0;} canvas{touch-action:none;}
   #overlay{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%, #101511 0%, #000 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;transition:opacity 1.2s;text-align:center;padding:20px;}
   #overlay.hidden{opacity:0;pointer-events:none;}
   .title{font-size:min(11vw,72px);letter-spacing:0.22em;color:#cfe3c8;text-shadow:0 0 22px #3f6b4a,0 0 60px #22402c;margin:0 0 6px;font-weight:400;}
@@ -49,6 +49,7 @@
   <p class="controls">
     <b>VR (Quest 3):</b> Enter VR — left stick walks, right stick snap-turns, hold <b>trigger</b> on a spiral to seal it<br/>
     <b>Desktop:</b> WASD walk, mouse look, hold <b>click</b> on a spiral to seal it<br/>
+    <b>Touch:</b> left thumb walks, right thumb looks; keep it held on a spiral to seal it<br/>
     Looking at spirals feeds the curse. Snail-folk are no longer people. Avoid them.
   </p>
   <button id="startBtn">DESCEND</button>
@@ -461,7 +462,7 @@ for (let i=0;i<2;i++){
   );
   line.visible=false; c.add(line);
   c.userData = {selectHeld:false, line};
-  c.addEventListener('selectstart', ()=>{ c.userData.selectHeld=true; });
+  c.addEventListener('selectstart', ()=>{ if(G.over){ if(canRestart()) restart(); return; } c.userData.selectHeld=true; });
   c.addEventListener('selectend',   ()=>{ c.userData.selectHeld=false; });
   player.add(c);
   controllers.push(c);
@@ -477,6 +478,9 @@ renderer.xr.addEventListener('sessionend', ()=>{
 });
 
 // ---------- start / restart ----------
+// a short lockout so the press that was sealing does not skip the end card
+function canRestart(){ return performance.now()-G.overAt > 1200; }
+addEventListener('touchend', ()=>{ if(G.over && !renderer.xr.isPresenting && canRestart()) restart(); },{passive:true});
 const overlay = document.getElementById('overlay');
 const hud = document.getElementById('hud');
 const msgEl = document.getElementById('msg');
@@ -500,7 +504,9 @@ function restart(){
     a.sealed=false; a.sealProgress=0; a.group.visible=true; a.group.scale.setScalar(1);
     a.core.material.emissiveIntensity=0.9;
   }
+  for (const s of snails) scene.remove(s.group);
   snails.length=0;
+  for (const c of controllers) c.userData.selectHeld=false;
   snails.push(makeSnail(10,-34), makeSnail(-30,12), makeSnail(26,26));
   player.position.set(0,0,26); yaw=0; pitch=0;
   vortex.material.opacity=0.16;
@@ -510,7 +516,7 @@ function restart(){
 
 // ---------- win / lose ----------
 function winGame(){
-  G.over=true; G.win=true;
+  G.over=true; G.win=true; G.overAt=performance.now();
   const t = ((performance.now()-G.startTime)/1000)|0;
   const s1 = 'DAWN BREAKS OVER KURŌZU-CHO';
   const s2 = `all seven spirals sealed in ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} — the pattern releases the town`;
@@ -521,10 +527,10 @@ function winGame(){
   Audio8.chime(); setTimeout(()=>Audio8.chime(), 600);
 }
 function loseGame(){
-  G.over=true; G.win=false;
+  G.over=true; G.win=false; G.overAt=performance.now();
   deathPlane.visible = renderer.xr.isPresenting;
   const s1='THE SPIRAL CLAIMS YOU';
-  msgEl.textContent = s1 + ' — R to descend again';
+  msgEl.textContent = s1 + ('ontouchstart' in window ? ' — tap to descend again' : ' — R to descend again');
   msgEl.style.display='block';
   drawVrMsg(s1, 'you are part of the pattern now — press trigger to descend again');
   msgPlane.visible = renderer.xr.isPresenting;
@@ -650,12 +656,11 @@ renderer.setAnimationLoop(()=>{
         d.applyQuaternion(c.getWorldQuaternion(new THREE.Quaternion()));
         trySeal(o, d, c.userData.selectHeld);
         c.userData.line.visible = !!anyTarget;
-        if (G.over && c.userData.selectHeld){ c.userData.selectHeld=false; restart(); }
       }
     } else {
       const o = new THREE.Vector3(); camera.getWorldPosition(o);
       const d = new THREE.Vector3(); camera.getWorldDirection(d);
-      trySeal(o, d, mouseDown);
+      trySeal(o, d, mouseDown || !!touchLook); // touch: keep the look finger down on a spiral
     }
     for (const a of artifacts) if(!a.sealed && a!==anyTarget) a.sealProgress = Math.max(0, a.sealProgress - dt*0.6);
   }
